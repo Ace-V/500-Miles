@@ -1,0 +1,704 @@
+/* ============================================================
+   FOR HER — Vertical Spine Scroll
+   ============================================================ */
+
+:root {
+  --bg: #060410;
+  --lilac: #c4a0d8;
+  --lilac-mid: #a87dc8;
+  --lilac-dark: #7a4e9c;
+  --teal: #4de8d4;
+  --pink: #f088c8;
+  --blue: #6088f0;
+  --text: #dccfec;
+  --dim: #5a4870;
+
+  --font-display: 'Cormorant Garamond', serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+
+  --card-w: 500px;
+  --card-h: 380px;
+  --card-spacing: 600px;
+}
+
+/* ── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Particle Background ───────────────────────────────────── */
+#particle-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Lilac Canvas ──────────────────────────────────────────── */
+#lilac-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  pointer-events: none;
+  transform-origin: center center;
+}
+
+/* ── Spine Container ───────────────────────────────────────── */
+#spine-container {
+  position: relative;
+  width: 100%;
+  padding-top: 50vh;
+  padding-bottom: 50vh;
+}
+
+/* ── Spine Line ────────────────────────────────────────────── */
+#spine-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(160, 110, 200, 0.15) 8%,
+    rgba(160, 110, 200, 0.15) 92%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Card Row ──────────────────────────────────────────────── */
+.card-row {
+  position: relative;
+  width: 100%;
+  height: var(--card-spacing);
+}
+
+/* ── Spine Card ────────────────────────────────────────────── */
+.spine-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--card-w);
+  height: var(--card-h);
+  background: rgba(7, 4, 17, 0.88);
+  border: 1px solid var(--lilac);
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  z-index: 5;
+  opacity: 0;
+}
+
+/* ── Spine Dot (on spine line at row midpoint) ─────────────── */
+.spine-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lilac);
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0;
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ── Scanline Overlay ──────────────────────────────────────── */
+.spine-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.008) 2px,
+    rgba(255, 255, 255, 0.008) 4px
+  );
+  pointer-events: none;
+  border-radius: 16px;
+  z-index: 1;
+}
+
+/* ── Border Colors by Category ─────────────────────────────── */
+.spine-card[data-color="lilac"] { border-color: var(--lilac); }
+.spine-card[data-color="teal"]  { border-color: var(--teal); }
+.spine-card[data-color="pink"]  { border-color: var(--pink); }
+.spine-card[data-color="blue"]  { border-color: var(--blue); }
+
+/* ── Card Content Styles ───────────────────────────────────── */
+.card-inner {
+  width: 100%;
+  height: 100%;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: var(--text);
+  font-family: var(--font-body);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-number {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  opacity: 0.5;
+}
+
+.card-category {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.card-title em {
+  font-style: italic;
+  color: var(--lilac);
+}
+
+.card-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--dim);
+  margin-bottom: 12px;
+}
+
+.card-description {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.6;
+  opacity: 0.7;
+  max-height: 80px;
+  overflow: hidden;
+}
+
+.card-media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+  filter: saturate(0.8);
+}
+
+.card-media-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(196,160,216,0.08), rgba(77,232,212,0.05));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  cursor: none;
+}
+
+/* ── Audio Card Styles ─────────────────────────────────────── */
+.audio-player {
+  margin-top: 12px;
+}
+
+.audio-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.audio-upload label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--lilac);
+  border: 1px solid var(--lilac-dark);
+  padding: 6px 12px;
+  border-radius: 16px;
+  cursor: none;
+  transition: all 0.3s;
+}
+
+.audio-upload label:hover {
+  background: rgba(196, 160, 216, 0.1);
+}
+
+.audio-upload input[type="file"] {
+  display: none;
+}
+
+.audio-filename {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.audio-play-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--lilac);
+  background: rgba(196, 160, 216, 0.08);
+  color: var(--lilac);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  transition: all 0.3s;
+}
+
+.audio-play-btn:hover {
+  background: rgba(196, 160, 216, 0.18);
+  box-shadow: 0 0 12px rgba(196, 160, 216, 0.2);
+}
+
+.waveform-container {
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.waveform-bar {
+  flex: 1;
+  background: var(--lilac-dark);
+  border-radius: 1px;
+  min-height: 2px;
+  transition: height 0.05s ease;
+}
+
+.waveform-bar.active {
+  background: var(--lilac);
+}
+
+/* ── Video Card ────────────────────────────────────────────── */
+.card-video-embed {
+  width: 100%;
+  height: 100%;
+  border: none;
+  opacity: 0.7;
+}
+
+/* ── Glitch Effect ─────────────────────────────────────────── */
+.glitch-active {
+  position: relative;
+}
+
+.glitch-active::before,
+.glitch-active::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.glitch-active::before {
+  color: var(--teal);
+  left: -4px;
+  animation: glitchTop 4s infinite;
+  animation-delay: 0s;
+}
+
+.glitch-active::after {
+  color: var(--pink);
+  left: 4px;
+  animation: glitchBottom 4s infinite;
+  animation-delay: 0.05s;
+}
+
+@keyframes glitchTop {
+  0%, 94%, 100% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+  95% {
+    clip-path: inset(20% 0 40% 0);
+    opacity: 1;
+  }
+  96% {
+    clip-path: inset(60% 0 10% 0);
+    opacity: 1;
+  }
+  97% {
+    clip-path: inset(5% 0 70% 0);
+    opacity: 1;
+  }
+  98% {
+    clip-path: inset(40% 0 30% 0);
+    opacity: 1;
+  }
+  99% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+@keyframes glitchBottom {
+  0%, 94%, 100% {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+  95% {
+    clip-path: inset(50% 0 20% 0);
+    opacity: 1;
+  }
+  96% {
+    clip-path: inset(10% 0 55% 0);
+    opacity: 1;
+  }
+  97% {
+    clip-path: inset(70% 0 5% 0);
+    opacity: 1;
+  }
+  98% {
+    clip-path: inset(25% 0 45% 0);
+    opacity: 1;
+  }
+  99% {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+}
+
+/* ── UI Overlay ────────────────────────────────────────────── */
+#ui-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 50;
+  pointer-events: none;
+}
+
+#ui-overlay .ui-element,
+#ui-overlay button,
+#ui-overlay a {
+  pointer-events: auto;
+}
+
+/* ── Card Counter (top-left) ──────────────────────────────── */
+#card-counter {
+  position: absolute;
+  top: 32px;
+  left: 48px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--dim);
+}
+
+/* ── Top Nav Pill ──────────────────────────────────────────── */
+#top-nav {
+  position: absolute;
+  top: 32px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  background: rgba(6, 4, 16, 0.7);
+  border: 1px solid var(--lilac);
+  border-radius: 40px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--lilac);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#top-nav:hover {
+  border-color: var(--teal);
+  box-shadow: 0 0 20px rgba(77, 232, 212, 0.15);
+}
+
+.nav-divider {
+  opacity: 0.3;
+  letter-spacing: 0;
+}
+
+.nav-action {
+  color: var(--teal);
+}
+
+/* ── Category Filter Nav ───────────────────────────────────── */
+#category-nav {
+  position: absolute;
+  bottom: 48px;
+  left: 48px;
+}
+
+.category-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--dim);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.category-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.cat-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: none;
+  transition: all 0.3s ease;
+}
+
+.cat-btn:hover,
+.cat-btn.active {
+  color: var(--lilac);
+  border-color: var(--lilac);
+  background: rgba(196, 160, 216, 0.06);
+}
+
+.cat-btn.active {
+  box-shadow: 0 0 12px rgba(196, 160, 216, 0.12);
+}
+
+/* ── Progress Dots ─────────────────────────────────────────── */
+#progress-dots {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.progress-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--dim);
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  cursor: none;
+}
+
+.progress-dot.active {
+  height: 18px;
+  background: var(--lilac);
+  box-shadow: 0 0 8px rgba(196, 160, 216, 0.5);
+}
+
+/* ── Scroll Hint ───────────────────────────────────────────── */
+#scroll-hint {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+#scroll-hint.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scroll-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--dim);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--lilac), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% {
+    opacity: 0.2;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(8px);
+  }
+}
+
+/* ── Custom Cursor ─────────────────────────────────────────── */
+#cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  background: #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+}
+
+#cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, border-color 0.2s;
+}
+
+#cursor-ring.hover {
+  width: 48px;
+  height: 48px;
+  border-color: var(--lilac);
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  :root {
+    --card-w: 320px;
+    --card-h: 280px;
+    --card-spacing: 480px;
+  }
+
+  #category-nav {
+    left: 20px;
+    bottom: 24px;
+  }
+
+  .category-buttons {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .cat-btn {
+    font-size: 9px;
+    padding: 4px 10px;
+  }
+
+  #top-nav {
+    top: 16px;
+    right: 16px;
+    font-size: 10px;
+    padding: 8px 16px;
+  }
+
+  #card-counter {
+    top: 16px;
+    left: 20px;
+    font-size: 10px;
+  }
+
+  #progress-dots {
+    right: 12px;
+  }
+
+  .card-title {
+    font-size: 22px;
+  }
+}

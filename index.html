@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="For Her — a personal gift experience with love notes, music, memories, and moments." />
+  <title>For Her</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Rajdhani:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Particle background (Three.js WebGL, fixed behind everything) -->
+  <div id="particle-bg"></div>
+
+  <!-- Lilac flower (Canvas 2D, fixed center, z-10) -->
+  <canvas id="lilac-canvas"></canvas>
+
+  <!-- Spine + cards scroll container -->
+  <div id="spine-container">
+    <div id="spine-line"></div>
+    <!-- Cards injected here by cards.js -->
+  </div>
+
+  <!-- UI Overlay (fixed, z-50) -->
+  <div id="ui-overlay">
+    <!-- Card counter top-left -->
+    <div id="card-counter" class="ui-element">01 / 19</div>
+
+    <!-- Top right nav pill -->
+    <div id="top-nav" class="ui-element">
+      <span class="nav-label">FOR HER</span>
+      <span class="nav-divider">———</span>
+      <span class="nav-action">START</span>
+    </div>
+
+    <!-- Bottom left category filter -->
+    <div id="category-nav" class="ui-element">
+      <div class="category-label">WHAT ARE YOU LOOKING FOR?</div>
+      <div class="category-buttons">
+        <button class="cat-btn active" data-category="all">ALL</button>
+        <button class="cat-btn" data-category="moments">MOMENTS</button>
+        <button class="cat-btn" data-category="love-notes">LOVE NOTES</button>
+        <button class="cat-btn" data-category="music">MUSIC</button>
+        <button class="cat-btn" data-category="places">PLACES</button>
+      </div>
+    </div>
+
+    <!-- Right edge progress dots -->
+    <div id="progress-dots"></div>
+
+    <!-- Scroll hint -->
+    <div id="scroll-hint" class="ui-element">
+      <span class="scroll-text">SCROLL</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+
+  <!-- Custom cursor -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
